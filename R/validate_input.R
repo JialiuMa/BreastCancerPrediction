@@ -1,4 +1,3 @@
-
 feature_name_mapping <- c(
   "concave points_worst" = "concave.points_worst"
 )
@@ -51,7 +50,19 @@ validate_prediction_input <- function(new_data, model_bundle) {
       )
     )
   }
+  extra_features <- setdiff(
+    names(new_data),
+    model_bundle$features
+  )
 
+  if (length(extra_features) > 0) {
+    stop(
+      paste(
+        "Unexpected extra features:",
+        paste(extra_features, collapse = ", ")
+      )
+    )
+  }
   new_data <- new_data[, model_bundle$features, drop = FALSE]
 
   if (!all(vapply(new_data, is.numeric, logical(1)))) {
