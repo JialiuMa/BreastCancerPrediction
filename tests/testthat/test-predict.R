@@ -69,3 +69,27 @@ test_that("negative values are rejected", {
     "negative values"
   )
 })
+test_that("prediction function calls standalone model interface", {
+
+  testthat::local_mocked_bindings(
+    predict_worst10 = function(newdata, bundle) {
+      data.frame(
+        Probability_M = c(0.2, 0.8),
+        Predicted_Class = c("B", "M")
+      )
+    },
+    .package = "BreastCancerPrediction"
+  )
+
+  result <- predict_breast_cancer(
+    new_data = make_test_data(),
+    model_bundle = model_bundle
+  )
+
+  expect_equal(nrow(result), 2)
+  expect_named(
+    result,
+    c("Probability_M", "Predicted_Class")
+  )
+  expect_equal(result$Predicted_Class, c("B", "M"))
+})
