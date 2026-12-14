@@ -1,3 +1,4 @@
+#' @importFrom stats predict
 predict_worst10 <- function(newdata, bundle) {
     if (!is.data.frame(newdata) && !is.matrix(newdata)) {
         stop("Input must be a data frame or matrix.")
