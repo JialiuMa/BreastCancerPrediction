@@ -1,23 +1,23 @@
 # BreastCancerPrediction
 
-## Overview
+**BreastCancerPrediction** is an R package that applies a frozen ridge logistic regression model to classify breast tumour samples as benign (B) or malignant (M), using ten worst-case nuclear features.
 
-BreastCancerPrediction is an R package for predicting breast cancer using ten worst-case tumor features.
-
-The package provides a prediction function that validates input data and uses a trained model to predict whether a tumor is benign (B) or malignant (M).
+The package provides a reusable prediction function, input validation, and a trained model distributed with the package. The deployed model is the **Worst-10 ridge logistic regression model**. It uses ten predictors and a probability threshold of 0.5, with malignant (M) treated as the positive class.
 
 ## Installation
 
-Install the development version from GitHub:
+Install the package directly from GitHub:
 
-```r
-install.packages("pak")
-pak::pak("JialiuMa/BreastCancerPrediction")
-```
+~~~r
+install.packages("remotes")
+remotes::install_github("JialiuMa/BreastCancerPrediction")
+~~~
 
-## Load the Package and Model
+## Quick start
 
-```r
+Load the package and read the model bundle included in the installation:
+
+~~~r
 library(BreastCancerPrediction)
 
 model_path <- system.file(
@@ -25,78 +25,91 @@ model_path <- system.file(
   "final_worst10.rds",
   package = "BreastCancerPrediction"
 )
-
 model_bundle <- readRDS(model_path)
-```
+~~~
 
-The trained model is included in the package.
+The example data included with the package contains one benign and one malignant sample:
 
-## Example
-
-The package includes an example CSV file containing two samples: one benign and one malignant.
-
-```r
+~~~r
 input_path <- system.file(
   "extdata",
   "acceptance_input.csv",
   package = "BreastCancerPrediction"
 )
-
 new_data <- read.csv(input_path, check.names = FALSE)
 
 predictions <- predict_breast_cancer(
-  new_data,
-  model_bundle
+  new_data = new_data,
+  model_bundle = model_bundle
 )
-
-print(predictions)
-```
+predictions
+~~~
 
 Expected output:
 
-```text
+~~~text
   Probability_M Predicted_Class
 1    0.04466616               B
 2    0.99785013               M
-```
+~~~
 
-## Required Input Features
+These two rows are software acceptance examples used to verify the prediction interface. They are not an estimate of overall model accuracy.
 
-The input data must contain the following ten numeric features:
+## Required input
 
-1. `radius_worst`
-2. `texture_worst`
-3. `perimeter_worst`
-4. `area_worst`
-5. `smoothness_worst`
-6. `compactness_worst`
-7. `concavity_worst`
-8. `concave.points_worst`
-9. `symmetry_worst`
-10. `fractal_dimension_worst`
+Supply a non-empty data.frame containing the following ten numeric features. Values must be on the original measurement scale used by the Wisconsin Diagnostic Breast Cancer dataset; do not provide standardised or normalised values.
 
-## Input Validation
+| Feature | Description |
+|---|---|
+| radius_worst | Worst radius |
+| texture_worst | Worst texture |
+| perimeter_worst | Worst perimeter |
+| area_worst | Worst area |
+| smoothness_worst | Worst smoothness |
+| compactness_worst | Worst compactness |
+| concavity_worst | Worst concavity |
+| concave.points_worst | Worst concave points |
+| symmetry_worst | Worst symmetry |
+| fractal_dimension_worst | Worst fractal dimension |
 
-The package checks that:
+The function checks that all required columns are present, rejects unexpected or duplicated columns, and validates that feature values are numeric, finite, non-missing and non-negative. Columns are reordered internally to match the model's feature order. The alternative column name "concave points_worst" is also mapped to "concave.points_worst".
 
-- Input is a non-empty data frame.
-- All ten required features are present.
-- Feature names are valid and not duplicated.
-- All features contain numeric values.
-- Missing, non-finite, and negative values are not allowed.
-- Input columns are arranged according to the model's required feature order.
+## Prediction output
 
-Invalid inputs produce informative error messages.
+predict_breast_cancer() returns a data.frame with one row per input sample:
 
-## Output
+- Probability_M: predicted probability that the sample is malignant.
+- Predicted_Class: predicted class, either B (benign) or M (malignant).
 
-The prediction function returns a data frame containing:
+A probability greater than or equal to 0.5 is classified as malignant.
 
-- `Probability_M`: predicted probability of malignancy.
-- `Predicted_Class`: predicted class, either `B` (benign) or `M` (malignant).
+## Held-out test performance
 
-## Data and Model Source
+The frozen Worst-10 model was evaluated on a held-out test set of 115 samples, including 43 malignant and 72 benign samples. At the fixed probability threshold of 0.5, it achieved:
 
-The project uses the Wisconsin Breast Cancer Diagnostic dataset from the UCI Machine Learning Repository.
+| Metric | Worst-10 |
+|---|---:|
+| AUROC | 0.9745 |
+| AUPRC | 0.9757 |
+| Accuracy | 94.78% |
+| Sensitivity | 90.70% |
+| Specificity | 97.22% |
+| Classification threshold | 0.5 |
 
-DOI: [10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B)
+Malignant samples were treated as the positive class. The ROC and precision-recall curves are reported in the accompanying research report. The two acceptance examples above serve only to check software behaviour and must not be confused with these held-out performance estimates.
+
+## Model details and intended use
+
+The model is a ridge-regularised logistic regression model with an L2 penalty. The selected regularisation parameter is approximately 0.062, and the classification threshold is 0.5. The fitted model and its feature configuration are bundled in inst/extdata/final_worst10.rds, so users do not need to retrain the model.
+
+This package is intended for educational, research and exploratory use. It has not been externally validated for clinical use and is **not a medical device or a clinical diagnostic system**. Predictions must not be used as a substitute for assessment by a qualified healthcare professional.
+
+## Data source
+
+The model was developed using the Wisconsin Diagnostic Breast Cancer dataset, available from the UCI Machine Learning Repository.
+
+- Dataset DOI: [10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B)
+
+## License
+
+MIT.
