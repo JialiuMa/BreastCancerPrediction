@@ -1,1 +1,3 @@
 ^README_figs$
+^.*\.Rproj$
+^\.Rproj\.user$

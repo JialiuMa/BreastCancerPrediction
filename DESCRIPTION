@@ -3,9 +3,10 @@ Title: Breast Cancer Prediction Using Worst-10 Features
 Version: 0.0.0.9000
 Authors@R:
     person("Jialiu", "Ma", email = "Jialiu.Ma24@student.xjtlu.edu.cn", role = c("aut", "cre"))
-Description: Provides functions for predicting breast cancer using ten
-    worst-case tumor features. The package validates prediction inputs
-    and provides an interface for a trained prediction model.
+Description: Provides functions for predicting breast cancer using Worst
+    summaries of ten nuclear characteristics, where each summary is the
+    mean of the three largest measurements. The package validates
+    prediction inputs and provides an interface for a trained model.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

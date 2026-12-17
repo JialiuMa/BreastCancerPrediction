@@ -1,14 +1,13 @@
 BreastCancerPrediction
 ================
 
-~{r setup, include=FALSE} knitr::opts_chunk\$set( collapse = TRUE,
-comment = “\#\>”, eval = FALSE ) ~
-
 # BreastCancerPrediction
 
 **BreastCancerPrediction** is an R package that applies a frozen ridge
 logistic regression model to classify breast tumour samples as benign
-(B) or malignant (M), using ten worst-case nuclear features.
+(B) or malignant (M), using Worst summaries of ten nuclear
+characteristics. For each nuclear characteristic, the Worst summary is
+calculated as the mean of its three largest measurements.
 
 The package provides a reusable prediction function, input validation,
 and a trained model distributed with the package. The deployed model is
@@ -20,27 +19,43 @@ positive class.
 
 Install the package directly from GitHub:
 
-~{r installation} install.packages(“remotes”)
-remotes::install_github(“JialiuMa/BreastCancerPrediction”) ~
+``` r
+install.packages("remotes")
+remotes::install_github("JialiuMa/BreastCancerPrediction")
+```
 
 ## Quick start
 
 Load the package and read the model bundle included in the installation:
 
-~{r load-model} library(BreastCancerPrediction)
+``` r
+library(BreastCancerPrediction)
 
-model_path \<- system.file( “extdata”, “final_worst10.rds”, package =
-“BreastCancerPrediction” ) model_bundle \<- readRDS(model_path) ~
+model_path <- system.file(
+  "extdata",
+  "final_worst10.rds",
+  package = "BreastCancerPrediction"
+)
+model_bundle <- readRDS(model_path)
+```
 
 The example data included with the package contains one benign and one
 malignant sample:
 
-~{r predict-example} input_path \<- system.file( “extdata”,
-“acceptance_input.csv”, package = “BreastCancerPrediction” ) new_data
-\<- read.csv(input_path, check.names = FALSE)
+``` r
+input_path <- system.file(
+  "extdata",
+  "acceptance_input.csv",
+  package = "BreastCancerPrediction"
+)
+new_data <- read.csv(input_path, check.names = FALSE)
 
-predictions \<- predict_breast_cancer( new_data = new_data, model_bundle
-= model_bundle ) predictions ~
+predictions <- predict_breast_cancer(
+  new_data = new_data,
+  model_bundle = model_bundle
+)
+predictions
+```
 
 Expected output:
 
@@ -78,7 +93,7 @@ The function checks that all required columns are present, rejects
 unexpected or duplicated columns, and validates that feature values are
 numeric, finite, non-missing and non-negative. Columns are reordered
 internally to match the model’s feature order. The alternative column
-name “concave points_worst” is also mapped to “concave.points_worst”.
+name `concave points_worst` is also mapped to `concave.points_worst`.
 
 ## Prediction output
 
