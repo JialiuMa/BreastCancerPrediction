@@ -47,3 +47,16 @@
 #' predict_breast_cancer(example_data, model_bundle)
 #'
 #' @export
+
+predict_breast_cancer <- function(new_data, model_bundle) {
+
+  validated_data <- validate_prediction_input(
+    new_data,
+    model_bundle
+  )
+
+  predict_worst10(
+    newdata = validated_data,
+    bundle = model_bundle
+  )
+}
