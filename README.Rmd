@@ -113,6 +113,25 @@ The frozen Worst-10 model was evaluated on a held-out test set of 115 samples, i
 
 Malignant samples were treated as the positive class. The ROC and precision-recall curves are reported in the accompanying research report. The two acceptance examples above serve only to check software behaviour and must not be confused with these held-out performance estimates.
 
+![ROC curve of the Worst-10 model](README_figs/test_ROC.png)
+
+
+## Model interpretation
+
+The following figures illustrate the contribution and importance of the selected features in the Worst-10 model.
+
+### Feature importance
+
+![Feature importance of the Worst-10 model](README_figs/feature_importance.png)
+
+### Grouped SHAP importance
+
+![Grouped SHAP importance](README_figs/grouped_shap_importance.png)
+
+### SHAP summary
+
+![SHAP summary plot](README_figs/shap_summary.png)
+
 ## Model details and intended use
 
 The model is a ridge-regularised logistic regression model with an L2 penalty. The selected regularisation parameter is approximately 0.062, and the classification threshold is 0.5. The fitted model and its feature configuration are bundled in inst/extdata/final_worst10.rds, so users do not need to retrain the model.
